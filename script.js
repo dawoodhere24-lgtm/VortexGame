@@ -26,6 +26,9 @@ const shopPanel = document.getElementById("shopPanel");
 const skinGrid = document.getElementById("skinGrid");
 const strikerSwatches = document.getElementById("strikerSwatches");
 const soundBtn = document.getElementById("soundBtn");
+const mobileControls = document.getElementById("mobileControls");
+const mobileLeftBtn = document.getElementById("mobileLeftBtn");
+const mobileRightBtn = document.getElementById("mobileRightBtn");
 
 let width = window.innerWidth || 800;
 let height = window.innerHeight || 600;
@@ -153,7 +156,7 @@ let customGateColor = (() => {
 })();
 
 // ==========================================
-// 3. AMBIENT SPACE AUDIO (WEB AUDIO API)
+// 3. CALM AMBIENT SPACE AUDIO (WEB AUDIO API)
 // ==========================================
 let audioCtx = null;
 let masterGain = null;
@@ -184,28 +187,27 @@ function initSpaceAudio() {
 
   audioCtx = new AudioContextClass();
   masterGain = audioCtx.createGain();
-  masterGain.gain.value = soundEnabled ? 0.14 : 0;
+  masterGain.gain.value = soundEnabled ? 0.032 : 0;
 
   const filter = audioCtx.createBiquadFilter();
   filter.type = "lowpass";
-  filter.frequency.value = 420;
-  filter.Q.value = 0.7;
+  filter.frequency.value = 340;
+  filter.Q.value = 0.4;
 
   const lfo = audioCtx.createOscillator();
   const lfoGain = audioCtx.createGain();
-  lfo.frequency.value = 0.08;
-  lfoGain.gain.value = 180;
+  lfo.frequency.value = 0.07;
+  lfoGain.gain.value = 95;
   lfo.connect(lfoGain);
   lfoGain.connect(filter.frequency);
 
-  const freqs = [73.42, 110.0, 164.81, 220.0];
+  const freqs = [146.83, 220.0, 277.18, 329.63];
   freqs.forEach((freq, idx) => {
     const osc = audioCtx.createOscillator();
     const oscGain = audioCtx.createGain();
-    osc.type = idx % 2 === 0 ? "sine" : "triangle";
+    osc.type = idx === 0 ? "sine" : "triangle";
     osc.frequency.value = freq;
-    osc.detune.value = (idx - 1.5) * 6;
-    oscGain.gain.value = idx === 0 ? 0.45 : 0.18;
+    oscGain.gain.value = idx === 0 ? 0.42 : 0.14;
 
     osc.connect(oscGain);
     oscGain.connect(filter);
@@ -225,10 +227,10 @@ function setSoundEnabled(enabled) {
   if (soundEnabled) {
     initSpaceAudio();
     if (masterGain && audioCtx) {
-      masterGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.15);
+      masterGain.gain.setTargetAtTime(0.032, audioCtx.currentTime, 0.2);
     }
   } else if (masterGain && audioCtx) {
-    masterGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.08);
+    masterGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.12);
   }
 }
 
@@ -423,9 +425,43 @@ syncStrikerColorControls();
 updateSoundButton();
 
 // ==========================================
-// 5. INPUT HANDLING
+// 5. INPUT HANDLING (KEYBOARD + PHONE)
 // ==========================================
 const keys = { left: false, right: false };
+const touchSteer = { left: false, right: false };
+
+function setMobileControlsVisible(visible) {
+  if (!mobileControls) return;
+  mobileControls.classList.toggle("hidden", !visible);
+  if (!visible) {
+    touchSteer.left = false;
+    touchSteer.right = false;
+    mobileLeftBtn?.classList.remove("pressed");
+    mobileRightBtn?.classList.remove("pressed");
+  }
+}
+
+function bindTouchSteerButton(btn, side) {
+  if (!btn) return;
+  const release = () => {
+    touchSteer[side] = false;
+    btn.classList.remove("pressed");
+  };
+
+  btn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (soundEnabled) initSpaceAudio();
+    btn.setPointerCapture?.(e.pointerId);
+    touchSteer[side] = true;
+    btn.classList.add("pressed");
+  });
+  btn.addEventListener("pointerup", release);
+  btn.addEventListener("pointercancel", release);
+  btn.addEventListener("lostpointercapture", release);
+}
+
+bindTouchSteerButton(mobileLeftBtn, "left");
+bindTouchSteerButton(mobileRightBtn, "right");
 
 window.addEventListener("keydown", (e) => {
   if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
@@ -542,6 +578,7 @@ function startGame() {
   if (shopPanel) shopPanel.classList.add("hidden");
   if (centerMenu) centerMenu.classList.remove("hidden");
   setCornerControlsVisible(false);
+  setMobileControlsVisible(true);
   if (overlay) {
     overlay.classList.add("hidden");
     overlay.style.display = "none";
@@ -553,6 +590,7 @@ window.startVortexGame = startGame;
 
 function endGame() {
   gameState = "GAMEOVER";
+  setMobileControlsVisible(false);
   const finalScore = Math.floor(score);
   const earnedVp = Math.floor(finalScore / POINTS_PER_VP);
 
@@ -671,8 +709,8 @@ function update(dt) {
   const shownValue = Math.min(Math.floor(score), Math.floor(displayedScore));
   if (scoreDisplay) scoreDisplay.textContent = String(shownValue);
 
-  if (keys.left) playerAngle -= playerSpeed * dt;
-  if (keys.right) playerAngle += playerSpeed * dt;
+  if (keys.left || touchSteer.left) playerAngle -= playerSpeed * dt;
+  if (keys.right || touchSteer.right) playerAngle += playerSpeed * dt;
   playerAngle = normalizeAngle(playerAngle);
 
   for (const ring of rings) {

@@ -10,6 +10,8 @@ body {
   font-family: "Segoe UI", system-ui, sans-serif;
   overflow: hidden;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
 }
 
 #gameCanvas {
@@ -53,6 +55,7 @@ body {
   text-align: center;
   padding: 24px;
   transition: opacity 0.25s ease;
+  z-index: 4;
 }
 
 #overlay.hidden,
@@ -137,7 +140,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  z-index: 3;
+  z-index: 5;
 }
 
 .corner-left {
@@ -153,6 +156,11 @@ body {
   padding: 10px 18px;
   font-size: 0.82rem;
   letter-spacing: 1.2px;
+}
+
+#soundBtn.muted {
+  opacity: 0.7;
+  border-color: rgba(148, 163, 184, 0.4);
 }
 
 #colorModeBtn.custom-mode {
@@ -189,7 +197,7 @@ body {
 
 #shopPanel {
   position: relative;
-  z-index: 4;
+  z-index: 6;
   width: 100%;
   max-width: 680px;
   max-height: 76vh;
@@ -337,14 +345,65 @@ body {
   cursor: not-allowed;
 }
 
+.mobile-controls {
+  position: fixed;
+  left: 20px;
+  right: 20px;
+  bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.mobile-steer-btn {
+  pointer-events: auto;
+  width: 78px;
+  height: 78px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 240, 255, 0.55);
+  background: rgba(15, 23, 42, 0.72);
+  color: #00f0ff;
+  font-size: 1.75rem;
+  font-weight: 700;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.28);
+  touch-action: none;
+  cursor: pointer;
+}
+
+.mobile-steer-btn.pressed {
+  background: rgba(0, 240, 255, 0.26);
+  transform: scale(0.95);
+}
+
 @media (max-width: 720px) {
+  #hud {
+    top: 14px;
+    left: 14px;
+    gap: 12px;
+    font-size: 0.88rem;
+  }
+
+  #title {
+    font-size: 2.2rem;
+    letter-spacing: 4px;
+  }
+
   .corner-controls {
-    bottom: 14px;
+    bottom: 116px;
     flex-direction: column;
     align-items: flex-start;
+    gap: 8px;
   }
 
   .corner-right {
     align-items: flex-end;
+  }
+
+  .corner-btn,
+  .color-picker-pill {
+    padding: 8px 14px;
+    font-size: 0.75rem;
   }
 }

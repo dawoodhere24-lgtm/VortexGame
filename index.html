@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Neon Vortex</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -61,6 +61,11 @@
       <div id="skinGrid"></div>
       <button id="closeShopBtn" type="button" class="secondary-btn">BACK</button>
     </div>
+  </div>
+
+  <div id="mobileControls" class="mobile-controls hidden" aria-label="Touch controls">
+    <button id="mobileLeftBtn" type="button" class="mobile-steer-btn" aria-label="Steer left">◀</button>
+    <button id="mobileRightBtn" type="button" class="mobile-steer-btn" aria-label="Steer right">▶</button>
   </div>
 
   <script src="script.js"></script>
