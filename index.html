@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Vortex</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="hud">
+    <div class="stat">SCORE: <span id="scoreDisplay">0</span></div>
+    <div class="stat">BEST: <span id="bestDisplay">0</span></div>
+    <div class="stat vp-stat">VP: <span id="vpDisplay">0</span></div>
+  </div>
+
+  <div id="overlay">
+    <div class="center-menu">
+      <h1 id="title">NEON VORTEX</h1>
+      <p id="subtitle">Fly through the vortex tunnel and dodge the Gates.</p>
+      <p class="controls">Use <strong>Left / Right Arrows</strong> or <strong>A / D</strong> to orbit your Striker</p>
+      <div class="menu-stack">
+        <button id="startBtn" type="button">PLAY</button>
+        <button id="shopBtn" type="button" class="secondary-btn">SKINS</button>
+      </div>
+    </div>
+
+    <div id="gateCornerControls" class="corner-controls corner-left">
+      <button id="colorModeBtn" type="button" class="secondary-btn corner-btn">GATES: RAINBOW</button>
+      <label class="color-picker-pill" title="Choose Gate color">
+        <span>GATE COLOR</span>
+        <input id="gateColorPicker" type="color" value="#ff3b5c" />
+      </label>
+      <button id="soundBtn" type="button" class="secondary-btn corner-btn">SOUND: ON</button>
+    </div>
+
+    <div id="strikerCornerControls" class="corner-controls corner-right">
+      <label class="color-picker-pill" title="Choose Striker color">
+        <span>STRIKER COLOR</span>
+        <input id="strikerColorPicker" type="color" value="#00f0ff" />
+      </label>
+      <button id="strikerAutoBtn" type="button" class="secondary-btn corner-btn">AUTO</button>
+    </div>
+
+    <div id="shopPanel" class="hidden">
+      <div class="shop-header">
+        <h2>STRIKER SHOP</h2>
+        <span class="shop-balance">Balance: <strong id="shopVpDisplay">0</strong> VP</span>
+      </div>
+
+      <div class="color-row">
+        <span class="color-label">Striker Color:</span>
+        <div id="strikerSwatches" class="swatch-group"></div>
+        <label class="custom-color-label">
+          <span>Custom</span>
+          <input id="strikerPanelColorPicker" type="color" value="#00f0ff" />
+        </label>
+      </div>
+
+      <div id="skinGrid"></div>
+      <button id="closeShopBtn" type="button" class="secondary-btn">BACK</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
